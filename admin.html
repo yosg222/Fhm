@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">منيو فخار وحجر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --brand-color: 217 119 6; 
+        }
+    </style>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        brand: 'rgb(var(--brand-color) / <alpha-value>)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #fdfbf7; scroll-behavior: smooth; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .nav-btn-active { background-color: rgb(var(--brand-color)) !important; color: white !important; border-color: rgb(var(--brand-color)) !important; }
+        .category-title { border-right: 4px solid rgb(var(--brand-color)); padding-right: 12px; margin-bottom: 20px; font-weight: 900; }
+        .card-shadow { box-shadow: 0 4px 20px -2px rgba(0,0,0,0.05); }
+        .tap-effect { transition: transform 0.1s ease, opacity 0.1s ease; }
+        .tap-effect:active { transform: scale(0.95); opacity: 0.8; }
+        
+        @keyframes slideUp {
+            0% { transform: translate(-50%, 20px); opacity: 0; }
+            100% { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-active { animation: slideUp 0.3s ease forwards; }
+        .admin-scroll::-webkit-scrollbar { width: 6px; }
+        .admin-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        
+        .modal-enter { animation: modalFade 0.2s ease-out forwards; }
+        @keyframes modalFade {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="text-stone-900 font-sans">
+
+    <!-- Custom Modals Overlay -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/60 z-[150] hidden flex items-center justify-center backdrop-blur-sm px-4">
+        <div id="modal-content" class="bg-white rounded-3xl w-full max-w-sm shadow-2xl overflow-hidden modal-enter"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-10 left-1/2 -translate-x-1/2 bg-stone-800 text-white px-6 py-3 rounded-2xl text-sm font-bold z-[100] shadow-2xl hidden flex items-center gap-2 transition-all">
+        <i id="toast-icon" class="fa-solid fa-check-circle text-green-400"></i> 
+        <span id="toast-msg">تمت العملية بنجاح</span>
+    </div>
+
+    <!-- Toggle Mode Button -->
+    <button onclick="toggleAppMode()" class="fixed top-4 right-4 z-[90] bg-stone-900 text-white w-12 h-12 rounded-full shadow-2xl flex items-center justify-center tap-effect border-2 border-brand/30">
+        <i id="mode-icon" class="fa-solid fa-gear text-xl"></i>
+    </button>
+
+    <!-- ========================================== -->
+    <!--                واجهة الزبائن                -->
+    <!-- ========================================== -->
+    <div id="client-view" class="block">
+        <header class="bg-stone-900 text-white pt-12 pb-20 px-6 text-center rounded-b-[3rem] shadow-2xl relative overflow-hidden">
+            <div class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+            <div class="relative z-10 flex flex-col items-center">
+                <div class="inline-block bg-white p-1 rounded-3xl mb-4 shadow-xl border-2 border-brand w-28 h-28 flex items-center justify-center overflow-hidden">
+                    <img id="header-logo" src="IMG-20260122-WA0020.jpg" alt="الشعار" class="w-full h-full object-contain rounded-2xl bg-white" onerror="this.outerHTML='<i class=\'fa-solid fa-store text-4xl text-brand\'></i>'">
+                </div>
+                <h1 id="header-name" class="text-3xl font-black mb-1">فخار وحجر</h1>
+                <p id="header-slogan" class="text-brand/90 text-sm font-bold">"حيث يلتقي لهب الحجر بلذة الفخار"</p>
+            </div>
+        </header>
+
+        <nav class="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm border-b overflow-hidden">
+            <div id="client-nav" class="flex overflow-x-auto hide-scrollbar px-4 py-3 gap-2"></div>
+        </nav>
+
+        <main id="client-main" class="max-w-4xl mx-auto px-4 py-8 space-y-12 pb-32"></main>
+
+        <div id="cart-floating" class="fixed bottom-6 left-1/2 -translate-x-1/2 w-[90%] max-w-md bg-stone-900 text-white p-4 rounded-3xl shadow-2xl flex items-center justify-between z-50 translate-y-32 opacity-0 transition-all duration-300">
+            <div class="flex items-center gap-4">
+                <div class="relative bg-brand p-2 rounded-xl">
+                    <i class="fa-solid fa-shopping-basket text-xl text-white"></i>
+                    <span id="cart-badge" class="absolute -top-2 -right-2 bg-red-600 text-white w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black border-2 border-stone-900">0</span>
+                </div>
+                <div>
+                    <p id="cart-total" class="font-black text-brand text-lg leading-none">0 ريال</p>
+                    <p class="text-[10px] text-stone-300 mt-1">الإجمالي</p>
+                </div>
+            </div>
+            <button onclick="toggleCart(true)" class="tap-effect bg-white text-stone-900 px-6 py-2 rounded-full font-black text-sm shadow-md hover:bg-stone-100">مراجعة الطلب</button>
+        </div>
+
+        <div id="cart-overlay" onclick="toggleCart(false)" class="fixed inset-0 bg-black/60 z-[60] hidden backdrop-blur-sm"></div>
+        <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-[85%] max-w-sm bg-white z-[70] translate-x-full transition-transform duration-300 flex flex-col">
+            <div class="p-6 border-b flex justify-between items-center bg-stone-50">
+                <h2 class="text-xl font-black text-stone-800">سلة المائدة</h2>
+                <button onclick="toggleCart(false)" class="text-stone-400 text-2xl hover:text-red-500 transition">&times;</button>
+            </div>
+            <div id="cart-items" class="flex-1 overflow-y-auto p-4 space-y-3 bg-stone-50/50"></div>
+            <div class="p-6 border-t bg-white shadow-[0_-10px_15px_-3px_rgba(0,0,0,0.05)] space-y-4">
+                <div class="flex justify-between font-black text-xl">
+                    <span class="text-stone-700">الإجمالي:</span>
+                    <span id="cart-sidebar-total" class="text-brand">0 ريال</span>
+                </div>
+                <button onclick="checkout()" class="tap-effect w-full bg-[#25D366] text-white font-black py-4 rounded-2xl flex items-center justify-center gap-3 shadow-lg shadow-green-500/30 hover:bg-[#1ebd5b] transition">
+                    إرسال واتساب <i class="fa-brands fa-whatsapp text-2xl"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!--                لوحة التحكم                  -->
+    <!-- ========================================== -->
+    <div id="admin-view" class="hidden min-h-screen bg-stone-100 pb-20">
+        <div class="bg-stone-900 text-white pt-10 pb-6 px-6 shadow-md flex justify-between items-center relative overflow-hidden">
+            <div class="absolute inset-0 opacity-10 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')]"></div>
+            <div class="relative z-10">
+                <h1 class="text-2xl font-black flex items-center gap-2"><i class="fa-solid fa-sliders text-brand"></i> لوحة الإدارة</h1>
+                <p class="text-xs text-stone-400 mt-1">تزامن سحابي فوري للأصناف والطلبات</p>
+            </div>
+            <div class="relative z-10 flex items-center gap-3">
+                <!-- مؤشر الاتصال بالسحابة -->
+                <span id="cloud-status" class="bg-stone-500/20 text-stone-400 px-3 py-1.5 rounded-full text-xs font-bold border border-stone-500/30 flex items-center gap-2 shadow-lg hidden md:flex">
+                    <i class="fa-solid fa-cloud"></i> جاري الاتصال
+                </span>
+                <button onclick="adminLogout()" class="bg-red-500/20 text-red-400 hover:bg-red-500 hover:text-white transition px-3 py-1.5 rounded-full text-xs font-bold border border-red-500/30 flex items-center gap-2 shadow-lg">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i> خروج
+                </button>
+            </div>
+        </div>
+
+        <div class="flex bg-white shadow-sm overflow-x-auto hide-scrollbar border-b border-stone-200">
+            <button onclick="switchAdminTab('orders')" id="tab-orders" class="flex-1 py-4 text-sm font-bold border-b-4 border-brand text-brand whitespace-nowrap px-4 bg-brand/5">سجل الطلبات</button>
+            <button onclick="switchAdminTab('items')" id="tab-items" class="flex-1 py-4 text-sm font-bold border-b-4 border-transparent text-stone-500 whitespace-nowrap px-4 hover:bg-stone-50">الأصناف والأسعار</button>
+            <button onclick="switchAdminTab('offers')" id="tab-offers" class="flex-1 py-4 text-sm font-bold border-b-4 border-transparent text-stone-500 whitespace-nowrap px-4 hover:bg-stone-50">العروض</button>
+            <button onclick="switchAdminTab('settings')" id="tab-settings" class="flex-1 py-4 text-sm font-bold border-b-4 border-transparent text-stone-500 whitespace-nowrap px-4 hover:bg-stone-50">تخصيص</button>
+        </div>
+
+        <div class="max-w-4xl mx-auto px-4 mt-6">
+            
+            <!-- قسم سجل الطلبات -->
+            <div id="admin-orders-sec" class="block space-y-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-black text-xl text-stone-800"><i class="fa-solid fa-receipt text-brand ml-2"></i> سجل الطلبات</h3>
+                        <button onclick="clearAllOrders()" class="text-xs font-bold text-red-500 bg-red-50 px-3 py-1.5 rounded-lg hover:bg-red-500 hover:text-white transition">مسح السجل</button>
+                    </div>
+                    <div id="admin-orders-list" class="space-y-4"></div>
+                </div>
+            </div>
+
+            <!-- قسم الأصناف -->
+            <div id="admin-items-sec" class="hidden space-y-6">
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-brand"></div>
+                    <h3 class="font-black text-lg mb-4 text-stone-800 flex items-center gap-2">إضافة صنف جديد</h3>
+                    <form id="addItemForm" onsubmit="handleAddItem(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-stone-500 mb-1">اسم الصنف</label>
+                            <input type="text" id="itemName" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 font-bold focus:outline-brand focus:bg-white transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-500 mb-1">السعر (ر.س)</label>
+                            <input type="number" step="0.5" id="itemPrice" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 font-bold focus:outline-brand focus:bg-white transition text-left" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-500 mb-1">القسم</label>
+                            <select id="itemCat" class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 font-bold focus:outline-brand focus:bg-white transition"></select>
+                        </div>
+                        <div class="md:col-span-2 mt-2">
+                            <button type="submit" class="w-full bg-stone-900 text-white font-black py-3.5 rounded-xl hover:bg-stone-800 transition shadow-lg flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> إضافة وحفظ</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white rounded-3xl shadow-sm border border-stone-200 overflow-hidden">
+                    <div class="p-4 bg-stone-50/80 border-b border-stone-200 flex justify-between items-center">
+                        <h3 class="font-black text-lg text-stone-800">الأصناف الحالية</h3>
+                        <select id="filterCat" onchange="renderAdminItemsList()" class="bg-white border border-stone-200 rounded-xl px-4 py-1.5 text-sm font-bold focus:outline-brand shadow-sm">
+                            <option value="all">كل الأقسام</option>
+                        </select>
+                    </div>
+                    <div class="overflow-x-auto admin-scroll">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-stone-50 text-stone-500 text-xs border-b border-stone-200">
+                                <tr>
+                                    <th class="px-5 py-3.5 font-bold">الاسم</th>
+                                    <th class="px-5 py-3.5 font-bold">القسم</th>
+                                    <th class="px-5 py-3.5 font-bold text-center">السعر</th>
+                                    <th class="px-5 py-3.5 font-bold text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-items-tbody" class="divide-y divide-stone-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم العروض -->
+            <div id="admin-offers-sec" class="hidden space-y-6">
+                <div class="bg-gradient-to-r from-orange-50 to-amber-50 p-5 rounded-3xl shadow-sm border border-orange-200">
+                    <h3 class="font-black text-lg mb-4 text-orange-600 flex items-center gap-2"><i class="fa-solid fa-star"></i> إضافة عرض خاص</h3>
+                    <form id="addOfferForm" onsubmit="handleAddOffer(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-stone-600 mb-1">اسم العرض</label>
+                            <input type="text" id="offerName" required class="w-full bg-white border border-orange-200 rounded-xl px-4 py-3 font-bold focus:outline-orange-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-600 mb-1">شارة مميزة (مثال: خصم 20%)</label>
+                            <input type="text" id="offerBadge" required class="w-full bg-white border border-orange-200 rounded-xl px-4 py-3 font-bold focus:outline-orange-400 text-red-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold text-stone-600 mb-1">مكونات العرض (وصف)</label>
+                            <input type="text" id="offerDesc" required class="w-full bg-white border border-orange-200 rounded-xl px-4 py-3 text-sm focus:outline-orange-400">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-600 mb-1">السعر الجديد (ر.س)</label>
+                            <input type="number" step="0.5" id="offerPrice" required class="w-full bg-white border border-orange-200 rounded-xl px-4 py-3 font-black focus:outline-orange-400 text-brand text-left" dir="ltr">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-stone-600 mb-1">السعر القديم - للتشطيب (ر.س)</label>
+                            <input type="number" step="0.5" id="offerOldPrice" required class="w-full bg-white border border-orange-200 rounded-xl px-4 py-3 font-bold focus:outline-orange-400 text-stone-400 text-left" dir="ltr">
+                        </div>
+                        <div class="md:col-span-2 mt-2">
+                            <button type="submit" class="w-full bg-orange-500 text-white font-black py-3.5 rounded-xl hover:bg-orange-600 transition shadow-lg shadow-orange-500/30 flex items-center justify-center gap-2"><i class="fa-solid fa-bullhorn"></i> نشر العرض</button>
+                        </div>
+                    </form>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="admin-offers-list"></div>
+            </div>
+
+            <!-- قسم التخصيص والإعدادات -->
+            <div id="admin-settings-sec" class="hidden space-y-6">
+                <div class="bg-white p-6 rounded-3xl shadow-sm border border-stone-200 relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-32 h-32 bg-brand/5 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
+                    <div class="relative z-10">
+                        <h3 class="font-black text-xl mb-4 text-stone-800"><i class="fa-solid fa-palette text-brand ml-2"></i> الهوية البصرية والتخصيص</h3>
+                        
+                        <form id="settingsForm" onsubmit="handleSaveSettings(event)" class="space-y-5">
+                            <div class="bg-stone-50 p-5 rounded-2xl border border-stone-100">
+                                <label class="block text-sm font-black text-stone-700 mb-2">اسم المنيو / المطعم</label>
+                                <input type="text" id="settingName" required class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 font-bold focus:outline-brand shadow-sm">
+                            </div>
+
+                            <div class="bg-stone-50 p-5 rounded-2xl border border-stone-100">
+                                <label class="block text-sm font-black text-stone-700 mb-2">الجملة الترويجية (السلوجن)</label>
+                                <input type="text" id="settingSlogan" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 font-bold text-sm focus:outline-brand shadow-sm" placeholder="مثال: أشهى المأكولات...">
+                            </div>
+
+                            <div class="bg-stone-50 p-5 rounded-2xl border border-stone-100 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                                <div>
+                                    <label class="block text-sm font-black text-stone-700 mb-2">رابط الشعار (URL)</label>
+                                    <input type="text" id="settingLogo" class="w-full bg-white border border-stone-200 rounded-xl px-4 py-3 font-bold text-sm focus:outline-brand shadow-sm" placeholder="مثال: https://.../logo.jpg">
+                                </div>
+                                <div class="flex justify-center md:justify-end">
+                                    <div class="w-24 h-24 bg-white rounded-2xl border-2 border-dashed border-stone-300 p-1 flex items-center justify-center overflow-hidden">
+                                        <img id="settingLogoPreview" src="" alt="معاينة" class="max-w-full max-h-full object-contain rounded-xl">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="bg-stone-50 p-5 rounded-2xl border border-stone-100 flex items-center justify-between">
+                                <div>
+                                    <label class="block text-sm font-black text-stone-700 mb-1">اللون الرئيسي للتطبيق</label>
+                                    <p class="text-xs text-stone-500 font-bold">انقر لاختيار لون يتناسب مع هويتك.</p>
+                                </div>
+                                <div class="relative w-14 h-14 rounded-full overflow-hidden border-4 border-white shadow-md">
+                                    <input type="color" id="settingColor" class="absolute -top-2 -left-2 w-20 h-20 cursor-pointer">
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-brand text-white font-black py-4 rounded-xl hover:bg-brand/90 transition shadow-xl shadow-brand/20 flex items-center justify-center gap-3 text-lg mt-4">
+                                <i class="fa-solid fa-floppy-disk"></i> حفظ ونشر التعديلات
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 p-6 rounded-3xl border border-red-200 text-center">
+                    <h3 class="font-black text-lg text-red-600 mb-2"><i class="fa-solid fa-triangle-exclamation"></i> استعادة الأصناف</h3>
+                    <button onclick="restoreDefaultItems()" class="bg-red-500 text-white font-black px-6 py-3 rounded-xl hover:bg-red-600 transition shadow-lg shadow-red-500/30">
+                        <i class="fa-solid fa-rotate-right"></i> استعادة القائمة الأساسية
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Firebase System Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==============================================================
+        // ⚠️ إعدادات قاعدة البيانات السحابية (Firebase) ⚠️
+        // لكي تظهر تعديلات الأسعار للعملاء، يجب وضع أكواد مشروعك هنا:
+        // ==============================================================
+        const myFirebaseConfig = {
+            apiKey: "AIzaSyDFl2aG8LwcRzqzjeF-P-3UZUIMEoOR0Ds",
+            authDomain: "fhar-19623.firebaseapp.com",
+            projectId: "fhar-19623",
+            storageBucket: "fhar-19623.firebasestorage.app",
+            messagingSenderId: "415431300739",
+            appId: "1:415431300739:web:c5dfb605384ff5ac8cadb6"
+        };
+        // ==============================================================
+
+        const defaultState = {
+            settings: { name: "فخار وحجر", slogan: "\"حيث يلتقي لهب الحجر بلذة الفخار\"", logo: "IMG-20260122-WA0020.jpg", color: "#d97706" },
+            categories: [
+                { id: 'foul', name: 'الفول والعدس' }, { id: 'eggs', name: 'أطباق البيض' },
+                { id: 'main', name: 'رئيسية' }, { id: 'mahrouq', name: 'محروقات' },
+                { id: 'muta', name: 'المطبق' }, { id: 'masoub', name: 'المعصوب والعريكة' },
+                { id: 'bread', name: 'الخبز' }, { id: 'drinks', name: 'المشروبات' }
+            ],
+            offers: [
+                { id: 1, name: "عرض المشاركة", desc: "مقلقل دجاج + شكشوكة عدني + 2 تميس + 2 بيبسي", price: 26, oldPrice: 30, badge: "الأكثر طلباً" }
+            ],
+            orders: [],
+            items: [
+                { id: 101, catId: 'foul', name: 'فول جرة (صغير)', price: 3 }, { id: 102, catId: 'foul', name: 'فول جرة (وسط)', price: 5 }, { id: 103, catId: 'foul', name: 'فول جرة (كبير)', price: 6 },
+                { id: 104, catId: 'foul', name: 'فول قلابة (صغير)', price: 4 }, { id: 105, catId: 'foul', name: 'فول قلابة (وسط)', price: 6 }, { id: 106, catId: 'foul', name: 'فول قلابة (كبير)', price: 7 },
+                { id: 107, catId: 'foul', name: 'فول طاوة (صغير)', price: 5 }, { id: 108, catId: 'foul', name: 'فول طاوة (وسط)', price: 7 }, { id: 109, catId: 'foul', name: 'فول طاوة (كبير)', price: 10 },
+                { id: 110, catId: 'foul', name: 'اضافة مشكل', price: 2 }, { id: 111, catId: 'foul', name: 'فول صنعاني', price: 11 }, { id: 112, catId: 'foul', name: 'فول عدني', price: 12 }, { id: 113, catId: 'foul', name: 'فول فخار', price: 11 },
+                { id: 114, catId: 'foul', name: 'عدس قلابة (صغير)', price: 4 }, { id: 115, catId: 'foul', name: 'عدس قلابة (وسط)', price: 5 }, { id: 116, catId: 'foul', name: 'عدس قلابة (كبير)', price: 6 },
+                { id: 117, catId: 'foul', name: 'عدس طاوه (صغير)', price: 5 }, { id: 118, catId: 'foul', name: 'عدس طاوه (وسط)', price: 7 }, { id: 119, catId: 'foul', name: 'عدس طاوه (كبير)', price: 8 },
+                { id: 120, catId: 'foul', name: 'عدس مشكل (صغير)', price: 5 }, { id: 121, catId: 'foul', name: 'عدس مشكل (وسط)', price: 7 }, { id: 122, catId: 'foul', name: 'عدس مشكل (كبير)', price: 9 },
+                { id: 123, catId: 'foul', name: 'عدس صنعاني', price: 12 }, { id: 124, catId: 'foul', name: 'عدس عدني', price: 12 }, { id: 125, catId: 'foul', name: 'عدس فخار', price: 11 },
+                { id: 201, catId: 'eggs', name: 'شكشوكة عدني', price: 9 }, { id: 202, catId: 'eggs', name: 'شكشوكة عادي', price: 7 }, { id: 203, catId: 'eggs', name: 'لحسة بيض', price: 11 },
+                { id: 204, catId: 'eggs', name: 'بيض مقلي', price: 8 }, { id: 205, catId: 'eggs', name: 'بيض عيون', price: 8 }, { id: 206, catId: 'eggs', name: 'عيون مكشن', price: 8 },
+                { id: 207, catId: 'eggs', name: 'بيض فرن', price: 8 }, { id: 208, catId: 'eggs', name: 'بيض بالتونة', price: 14 }, { id: 209, catId: 'eggs', name: 'تشكيلة مزرعة', price: 12 }, { id: 210, catId: 'eggs', name: 'مجنونة', price: 15 },
+                { id: 301, catId: 'main', name: 'كبدة غنم طازج', price: 17 }, { id: 302, catId: 'main', name: 'كبدة غنم مبرد', price: 15 }, { id: 303, catId: 'main', name: 'مقلقل لحم', price: 14 },
+                { id: 304, catId: 'main', name: 'مقلقل دجاج', price: 13 }, { id: 305, catId: 'main', name: 'تقاطيع', price: 18 }, { id: 306, catId: 'main', name: 'مجموعة عدني', price: 15 }, { id: 307, catId: 'main', name: 'مجموعة حضرمي', price: 18 },
+                { id: 401, catId: 'mahrouq', name: 'فاصوليا رطب', price: 8 }, { id: 402, catId: 'mahrouq', name: 'فاصوليا ناشف', price: 9 }, { id: 403, catId: 'mahrouq', name: 'فاصوليا بيض', price: 10 },
+                { id: 404, catId: 'mahrouq', name: 'فاصوليا تونا', price: 14 }, { id: 405, catId: 'mahrouq', name: 'فاصوليا فخار', price: 11 }, { id: 406, catId: 'mahrouq', name: 'بازيلا رطب', price: 8 },
+                { id: 407, catId: 'mahrouq', name: 'بازيلا ناشف', price: 9 }, { id: 408, catId: 'mahrouq', name: 'بازيلا بيض', price: 10 }, { id: 409, catId: 'mahrouq', name: 'بازيلا تونا', price: 14 },
+                { id: 410, catId: 'mahrouq', name: 'تونة فخار', price: 12 }, { id: 411, catId: 'mahrouq', name: 'تونة صاج', price: 10 },
+                { id: 501, catId: 'muta', name: 'مطبق خضار', price: 6 }, { id: 502, catId: 'muta', name: 'مطبق مالح', price: 6 }, { id: 503, catId: 'muta', name: 'مطبق جبنة مالح', price: 7 },
+                { id: 504, catId: 'muta', name: 'مطبق بالتونة', price: 12 }, { id: 505, catId: 'muta', name: 'مطبق دجاج', price: 13 }, { id: 506, catId: 'muta', name: 'مطبق لحم', price: 13 },
+                { id: 507, catId: 'muta', name: 'مطبق كبدة', price: 14 }, { id: 508, catId: 'muta', name: 'مطبق قشطة', price: 8 }, { id: 509, catId: 'muta', name: 'مطبق قشطة وعسل', price: 9 },
+                { id: 510, catId: 'muta', name: 'مطبق قشطة وموز', price: 9 }, { id: 511, catId: 'muta', name: 'مطبق حلو موز', price: 6 }, { id: 512, catId: 'muta', name: 'مطبق حلو شيدر', price: 7 },
+                { id: 513, catId: 'muta', name: 'مطبق جبن سائل', price: 10 }, { id: 514, catId: 'muta', name: 'مطبق بيض ساده', price: 6 }, { id: 515, catId: 'muta', name: 'مطبق نوتيلا', price: 13 },
+                { id: 601, catId: 'masoub', name: 'معصوب ملكي', price: 17 }, { id: 602, catId: 'masoub', name: 'معصوب أيام زمان', price: 13 }, { id: 603, catId: 'masoub', name: 'معصوب كاجو', price: 20 },
+                { id: 604, catId: 'masoub', name: 'معصوب قشطة', price: 10 }, { id: 605, catId: 'masoub', name: 'معصوب كورن فلكس', price: 19 }, { id: 606, catId: 'masoub', name: 'معصوب سمن وعسل', price: 9 },
+                { id: 607, catId: 'masoub', name: 'عريكة ملكي', price: 17 }, { id: 608, catId: 'masoub', name: 'عريكة كاجو', price: 20 }, { id: 609, catId: 'masoub', name: 'عريكة أيام زمان', price: 13 },
+                { id: 610, catId: 'masoub', name: 'عريكة قشطة', price: 10 }, { id: 611, catId: 'masoub', name: 'عريكة فخار وحجر', price: 28 }, { id: 612, catId: 'masoub', name: 'مراسي', price: 7 },
+                { id: 613, catId: 'masoub', name: 'فتة تمر', price: 7 }, { id: 614, catId: 'masoub', name: 'فتة عادي', price: 7 },
+                { id: 701, catId: 'bread', name: 'تميس عادي', price: 1 }, { id: 702, catId: 'bread', name: 'تميس بر', price: 2 }, { id: 703, catId: 'bread', name: 'تميس جبن', price: 5 },
+                { id: 704, catId: 'bread', name: 'تميس سمن', price: 2 }, { id: 705, catId: 'bread', name: 'تميس سكر', price: 2 },
+                { id: 801, catId: 'drinks', name: 'شاي سادة', price: 1 }, { id: 802, catId: 'drinks', name: 'شاي حليب', price: 2 }, { id: 803, catId: 'drinks', name: 'حليب عدني', price: 3 }, { id: 804, catId: 'drinks', name: 'بيبسي / حمضيات', price: 3 }
+            ]
+        };
+
+        window.defaultState = defaultState;
+        
+        // عرض القائمة فوراً للعملاء قبل الاتصال بالسحابة لمنع الشاشة البيضاء
+        const localSavedData = localStorage.getItem('fakhar_menu_state');
+        window.appState = localSavedData ? JSON.parse(localSavedData) : JSON.parse(JSON.stringify(defaultState));
+        window.applyDynamicSettings();
+        window.renderClientView();
+
+        let db;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'fakhar_restaurant';
+
+        async function initFirebase() {
+            try {
+                let firebaseConfig;
+                
+                if (typeof __firebase_config !== 'undefined') {
+                    firebaseConfig = JSON.parse(__firebase_config);
+                } else if (myFirebaseConfig.apiKey && myFirebaseConfig.apiKey !== "ضع_الكود_هنا") {
+                    firebaseConfig = myFirebaseConfig;
+                } else {
+                    throw new Error("لم يتم إعداد قاعدة البيانات السحابية (Firebase).");
+                }
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'restaurant_menu', 'state');
+                        onSnapshot(docRef, (snap) => {
+                            if (snap.exists()) {
+                                const dbData = snap.data();
+                                window.appState = {
+                                    settings: dbData.settings || window.defaultState.settings,
+                                    categories: (dbData.categories && dbData.categories.length > 0) ? dbData.categories : window.defaultState.categories,
+                                    offers: dbData.offers || [],
+                                    orders: dbData.orders || [], 
+                                    items: (dbData.items && dbData.items.length > 0) ? dbData.items : window.defaultState.items
+                                };
+                                localStorage.setItem('fakhar_menu_state', JSON.stringify(window.appState));
+                            } else {
+                                window.saveToFirebase(); 
+                            }
+                            
+                            window.applyDynamicSettings();
+                            window.renderClientView();
+                            if(sessionStorage.getItem('isAdminAuth') === 'true' && !window.isClientMode) {
+                                window.refreshAdminUI();
+                            }
+                            
+                            const cloudStatus = document.getElementById('cloud-status');
+                            if(cloudStatus) {
+                                cloudStatus.innerHTML = `<i class="fa-solid fa-cloud-bolt"></i> متصل`;
+                                cloudStatus.className = "bg-green-500/20 text-green-400 px-3 py-1.5 rounded-full text-xs font-bold border border-green-500/30 flex items-center gap-2 shadow-lg hidden md:flex";
+                            }
+                        });
+                    }
+                });
+            } catch (e) {
+                console.warn(e.message);
+                const cloudStatus = document.getElementById('cloud-status');
+                if(cloudStatus) {
+                    cloudStatus.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> غير متصل بالسحابة (محلي)`;
+                    cloudStatus.className = "bg-red-500/20 text-red-500 px-3 py-1.5 rounded-full text-xs font-bold border border-red-500/30 flex items-center gap-2 shadow-lg hidden md:flex";
+                }
+            }
+        }
+
+        window.saveToFirebase = async function() {
+            localStorage.setItem('fakhar_menu_state', JSON.stringify(window.appState));
+            if(!db) {
+                console.warn("تم الحفظ في جهازك فقط (محلياً) لعدم توفر إعدادات Firebase.");
+                return;
+            }
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'restaurant_menu', 'state');
+            await setDoc(docRef, window.appState);
+        };
+
+        initFirebase();
+    </script>
+
+    <!-- Global Interaction Logic -->
+    <script>
+        window.cart = [];
+        window.isClientMode = true;
+        let toastTimeout;
+
+        function hexToRgb(hex) {
+            let result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+            return result ? `${parseInt(result[1], 16)} ${parseInt(result[2], 16)} ${parseInt(result[3], 16)}` : "217 119 6";
+        }
+
+        window.showToast = function(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            document.getElementById('toast-icon').className = isError ? "fa-solid fa-circle-exclamation text-red-400" : "fa-solid fa-check-circle text-green-400";
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-active');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('toast-active');
+            }, 3000);
+        }
+
+        window.showModal = function(html) {
+            document.getElementById('modal-content').innerHTML = html;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+        window.closeModal = function() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        window.toggleAppMode = function() {
+            if (window.isClientMode) {
+                if (sessionStorage.getItem('isAdminAuth') === 'true') {
+                    window.openAdminPanel();
+                } else {
+                    window.promptLogin();
+                }
+            } else {
+                window.openClientPanel();
+            }
+        };
+
+        window.promptLogin = function() {
+            const html = `
+                <div class="p-6">
+                    <div class="w-16 h-16 bg-brand/10 text-brand rounded-full flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-lock"></i></div>
+                    <h3 class="font-black text-center text-xl mb-2 text-stone-800">تسجيل الدخول للإدارة</h3>
+                    <form onsubmit="handleLoginSubmit(event)" class="space-y-4 mt-4">
+                        <input type="text" id="loginUsername" placeholder="اسم المستخدم" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 font-bold focus:outline-brand text-left" dir="ltr">
+                        <input type="password" id="loginPassword" placeholder="كلمة المرور" required class="w-full bg-stone-50 border border-stone-200 rounded-xl px-4 py-3 font-bold focus:outline-brand text-left" dir="ltr">
+                        <div class="flex gap-3 mt-6 pt-2">
+                            <button type="submit" class="flex-1 bg-brand text-white font-black py-3 rounded-xl shadow-lg">دخول</button>
+                            <button type="button" onclick="closeModal()" class="flex-1 bg-stone-100 text-stone-600 font-bold py-3 rounded-xl">إلغاء</button>
+                        </div>
+                    </form>
+                </div>
+            `;
+            window.showModal(html);
+        };
+
+        window.handleLoginSubmit = function(e) {
+            e.preventDefault();
+            // الدخول الافتراضي: admin | 123456
+            if (document.getElementById('loginUsername').value === 'admin' && document.getElementById('loginPassword').value === '123456') {
+                sessionStorage.setItem('isAdminAuth', 'true');
+                window.closeModal();
+                window.showToast("مرحباً بك في لوحة التحكم");
+                window.openAdminPanel();
+            } else {
+                window.showToast("البيانات غير صحيحة!", true);
+            }
+        };
+
+        window.adminLogout = function() {
+            sessionStorage.removeItem('isAdminAuth');
+            window.showToast("تم تسجيل الخروج");
+            window.openClientPanel();
+        };
+
+        window.openAdminPanel = function() {
+            window.isClientMode = false;
+            document.getElementById('client-view').style.display = 'none';
+            document.getElementById('admin-view').style.display = 'block';
+            document.getElementById('mode-icon').className = "fa-solid fa-store text-xl";
+            window.refreshAdminUI();
+        };
+
+        window.openClientPanel = function() {
+            window.isClientMode = true;
+            document.getElementById('client-view').style.display = 'block';
+            document.getElementById('admin-view').style.display = 'none';
+            document.getElementById('mode-icon').className = "fa-solid fa-gear text-xl";
+            window.renderClientView();
+        };
+
+        window.applyDynamicSettings = function() {
+            const s = window.appState.settings;
+            if(!s) return;
+            document.getElementById('page-title').innerText = "منيو " + s.name;
+            document.getElementById('header-name').innerText = s.name;
+            document.getElementById('header-slogan').innerText = s.slogan;
+            
+            const logoEl = document.getElementById('header-logo');
+            if(s.logo && s.logo.trim() !== '') {
+                logoEl.src = s.logo;
+            }
+            
+            const rgbColor = hexToRgb(s.color);
+            document.documentElement.style.setProperty('--brand-color', rgbColor);
+        };
+
+        window.renderClientView = function() {
+            if(!window.appState || !window.appState.categories || !window.appState.items) return;
+            
+            const navContainer = document.getElementById('client-nav');
+            const mainContainer = document.getElementById('client-main');
+            
+            let navHTML = '';
+            if(window.appState.offers && window.appState.offers.length > 0) {
+                navHTML += `<button onclick="scrollToSec('offers', this)" class="nav-item nav-btn-active px-4 py-2 rounded-full text-xs font-bold bg-brand text-white shadow-md border border-brand whitespace-nowrap transition-colors duration-300"><i class="fa-solid fa-star mr-1"></i> العروض</button>`;
+            }
+
+            window.appState.categories.forEach((cat, index) => {
+                const isActive = (index === 0 && (!window.appState.offers || window.appState.offers.length === 0)) ? 'nav-btn-active bg-brand text-white border-brand' : 'bg-white text-stone-600 border-stone-200';
+                navHTML += `<button onclick="scrollToSec('cat-${cat.id}', this)" class="nav-item px-4 py-2 rounded-full text-xs font-bold shadow-sm whitespace-nowrap transition-colors duration-300 border ${isActive}">${cat.name}</button>`;
+            });
+            navContainer.innerHTML = navHTML;
+
+            let mainHTML = '';
+            if(window.appState.offers && window.appState.offers.length > 0) {
+                mainHTML += `<section id="offers" class="scroll-mt-28"><h2 class="category-title text-xl text-stone-800 flex items-center gap-2">العروض الخاصة</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-4">`;
+                window.appState.offers.forEach(off => {
+                    mainHTML += `
+                        <div class="bg-gradient-to-r from-brand/10 to-white p-4 rounded-3xl card-shadow border border-brand/20 relative overflow-hidden">
+                            <div class="absolute top-0 right-0 bg-red-500 text-white text-[10px] font-black px-4 py-1 rounded-bl-xl shadow-sm">${off.badge}</div>
+                            <div class="flex justify-between items-center mt-2">
+                                <div class="flex-1">
+                                    <p class="font-black text-stone-800 text-sm">${off.name}</p>
+                                    <p class="text-[10px] text-stone-500 mt-1 leading-relaxed">${off.desc}</p>
+                                    <div class="mt-2 flex items-center gap-2">
+                                        <span class="text-brand font-black text-lg">${off.price} ر.س</span>
+                                        <span class="line-through text-stone-400 text-xs">${off.oldPrice} ر.س</span>
+                                    </div>
+                                </div>
+                                <button onclick="addToCart('${off.name}', ${off.price})" class="tap-effect bg-brand text-white w-10 h-10 rounded-2xl flex items-center justify-center shadow-lg shadow-brand/30 mr-2 shrink-0"><i class="fa-solid fa-plus"></i></button>
+                            </div>
+                        </div>`;
+                });
+                mainHTML += `</div></section>`;
+            }
+
+            window.appState.categories.forEach(cat => {
+                const catItems = window.appState.items.filter(i => i.catId === cat.id);
+                if(catItems.length === 0) return;
+
+                mainHTML += `<section id="cat-${cat.id}" class="scroll-mt-28"><h2 class="category-title text-xl text-stone-800">${cat.name}</h2><div class="grid grid-cols-1 md:grid-cols-2 gap-3">`;
+                catItems.forEach(item => {
+                    mainHTML += `
+                    <div class="bg-white p-4 rounded-2xl border border-stone-100 flex justify-between items-center card-shadow">
+                        <span class="font-bold text-sm text-stone-700">${item.name}</span>
+                        <div class="flex items-center gap-3">
+                            <span class="text-brand font-black text-sm">${item.price} ر.س</span>
+                            <button onclick="addToCart('${item.name}', ${item.price})" class="tap-effect bg-stone-100 text-stone-600 w-8 h-8 rounded-lg font-black text-xs flex items-center justify-center hover:bg-brand hover:text-white transition"><i class="fa-solid fa-plus"></i></button>
+                        </div>
+                    </div>`;
+                });
+                mainHTML += `</div></section>`;
+            });
+
+            mainContainer.innerHTML = mainHTML;
+            document.getElementById('loading-overlay').style.display = 'none';
+            window.updateCartUI();
+        };
+
+        window.scrollToSec = function(id, btn) {
+            const section = document.getElementById(id);
+            if(section) {
+                const top = section.getBoundingClientRect().top + window.pageYOffset - 110;
+                window.scrollTo({ top, behavior: 'smooth' });
+                document.querySelectorAll('.nav-item').forEach(b => {
+                    b.classList.remove('nav-btn-active', 'bg-brand', 'text-white', 'border-brand');
+                    b.classList.add('bg-white', 'text-stone-600', 'border-stone-200');
+                });
+                btn.classList.remove('bg-white', 'text-stone-600', 'border-stone-200');
+                btn.classList.add('nav-btn-active', 'bg-brand', 'text-white', 'border-brand');
+            }
+        };
+
+        window.addToCart = function(name, price) {
+            window.cart.push({ id: Date.now(), name, price });
+            window.showToast("تمت الإضافة للسلة");
+            window.updateCartUI();
+        };
+
+        window.removeFromCart = function(id) {
+            window.cart = window.cart.filter(i => i.id !== id);
+            window.updateCartUI();
+        };
+
+        window.updateCartUI = function() {
+            const total = window.cart.reduce((s, i) => s + i.price, 0);
+            document.getElementById('cart-badge').innerText = window.cart.length;
+            document.getElementById('cart-total').innerText = total + ' ريال';
+            document.getElementById('cart-sidebar-total').innerText = total + ' ريال';
+            
+            const container = document.getElementById('cart-items');
+            if (window.cart.length > 0) {
+                document.getElementById('cart-floating').classList.remove('translate-y-32', 'opacity-0');
+                container.innerHTML = window.cart.map(item => `
+                    <div class="flex justify-between items-center p-3 bg-white rounded-xl border border-stone-200 shadow-sm">
+                        <div>
+                            <p class="font-bold text-xs text-stone-800">${item.name}</p>
+                            <p class="text-brand font-black text-[10px] mt-1">${item.price} ر.س</p>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="text-red-500 bg-red-50 p-2 rounded-lg hover:bg-red-500 hover:text-white transition"><i class="fa-solid fa-trash-can"></i></button>
+                    </div>
+                `).join('');
+            } else {
+                document.getElementById('cart-floating').classList.add('translate-y-32', 'opacity-0');
+                container.innerHTML = `<div class="text-center py-10 opacity-30"><i class="fa-solid fa-basket-shopping text-5xl mb-3 text-stone-400"></i><p class="font-black text-stone-500">سلتك بانتظار طلباتك</p></div>`;
+            }
+        };
+
+        window.toggleCart = function(show) {
+            document.getElementById('cart-sidebar').classList.toggle('translate-x-full', !show);
+            document.getElementById('cart-overlay').classList.toggle('hidden', !show);
+        };
+
+        window.checkout = function() {
+            if (window.cart.length === 0) return;
+            const total = window.cart.reduce((s,i)=>s+i.price,0);
+            
+            if(!window.appState.orders) window.appState.orders = [];
+            const newOrder = {
+                id: Date.now(),
+                date: new Date().toLocaleString('ar-SA'),
+                items: [...window.cart],
+                total: total,
+                status: 'جديد'
+            };
+            window.appState.orders.unshift(newOrder);
+            if(window.saveToFirebase) window.saveToFirebase();
+
+            const text = `*طلب جديد من ${window.appState.settings.name}:*\n\n` + 
+                       window.cart.map((i, idx) => `${idx+1}. ${i.name} (${i.price} ر.س)`).join('\n') + 
+                       `\n\n*الإجمالي: ${total} ريال*`;
+            
+            window.cart = [];
+            window.updateCartUI();
+            window.toggleCart(false);
+
+            window.open(`https://wa.me/966508254112?text=${encodeURIComponent(text)}`, '_blank');
+        };
+
+        window.switchAdminTab = function(tab) {
+            const tabs = ['orders', 'items', 'offers', 'settings'];
+            tabs.forEach(t => {
+                document.getElementById(`admin-${t}-sec`).classList.toggle('hidden', t !== tab);
+                document.getElementById(`tab-${t}`).className = t === tab 
+                    ? "flex-1 py-4 text-sm font-bold border-b-4 border-brand text-brand whitespace-nowrap px-4 bg-brand/5" 
+                    : "flex-1 py-4 text-sm font-bold border-b-4 border-transparent text-stone-500 whitespace-nowrap px-4 hover:bg-stone-50 transition";
+            });
+        };
+
+        window.refreshAdminUI = function() {
+            if(!window.appState || !window.appState.categories) return;
+
+            let catOptions = window.appState.categories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            document.getElementById('itemCat').innerHTML = catOptions;
+            document.getElementById('filterCat').innerHTML = `<option value="all">كل الأقسام</option>` + catOptions;
+
+            if(window.appState.settings) {
+                document.getElementById('settingName').value = window.appState.settings.name;
+                document.getElementById('settingSlogan').value = window.appState.settings.slogan;
+                document.getElementById('settingColor').value = window.appState.settings.color;
+                document.getElementById('settingLogoPreview').src = window.appState.settings.logo;
+            }
+
+            window.renderAdminOrdersList();
+            window.renderAdminItemsList();
+            window.renderAdminOffersList();
+        };
+
+        window.renderAdminOrdersList = function() {
+            const container = document.getElementById('admin-orders-list');
+            if(!window.appState.orders || window.appState.orders.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-stone-400 font-bold bg-stone-50 rounded-2xl">لا توجد طلبات مسجلة حالياً</div>`;
+                return;
+            }
+
+            container.innerHTML = window.appState.orders.map(order => {
+                let statusColor = order.status === 'جديد' ? 'bg-blue-100 text-blue-600' : 
+                                  (order.status === 'مكتمل' ? 'bg-green-100 text-green-600' : 'bg-red-100 text-red-600');
+                
+                let itemsList = order.items.map(i => `<li class="text-xs text-stone-600 flex justify-between border-b border-stone-100 pb-1 last:border-0 last:pb-0"><span>${i.name}</span> <span class="font-bold text-stone-800">${i.price} ر.س</span></li>`).join('');
+
+                return `
+                <div class="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm relative">
+                    <div class="flex justify-between items-start mb-3 border-b border-stone-100 pb-3">
+                        <div>
+                            <span class="inline-block px-2 py-1 rounded text-[10px] font-black mb-2 ${statusColor}">${order.status}</span>
+                            <p class="text-[10px] text-stone-400"><i class="fa-regular fa-clock"></i> ${order.date}</p>
+                            <p class="text-xs font-bold text-stone-500 mt-1">رقم الطلب: #${order.id.toString().slice(-6)}</p>
+                        </div>
+                        <div class="text-left">
+                            <p class="text-lg font-black text-brand">${order.total} ر.س</p>
+                        </div>
+                    </div>
+                    <ul class="space-y-2 mb-4 bg-stone-50 p-3 rounded-xl border border-stone-100">
+                        ${itemsList}
+                    </ul>
+                    <div class="flex gap-2">
+                        ${order.status !== 'مكتمل' ? `<button onclick="updateOrderStatus(${order.id}, 'مكتمل')" class="flex-1 bg-green-50 text-green-600 font-bold py-2 rounded-xl text-xs hover:bg-green-500 hover:text-white transition shadow-sm"><i class="fa-solid fa-check"></i> مكتمل</button>` : ''}
+                        ${order.status !== 'ملغي' ? `<button onclick="updateOrderStatus(${order.id}, 'ملغي')" class="flex-1 bg-red-50 text-red-600 font-bold py-2 rounded-xl text-xs hover:bg-red-500 hover:text-white transition shadow-sm"><i class="fa-solid fa-xmark"></i> إلغاء</button>` : ''}
+                    </div>
+                </div>
+                `;
+            }).join('');
+        };
+
+        window.updateOrderStatus = function(id, status) {
+            const order = window.appState.orders.find(o => o.id === id);
+            if(order) {
+                order.status = status;
+                if(window.saveToFirebase) window.saveToFirebase();
+                window.renderAdminOrdersList();
+                window.showToast("تم تحديث حالة الطلب");
+            }
+        };
+
+        window.clearAllOrders = function() {
+            const html = `
+                <div class="p-6 text-center">
+                    <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-trash"></i></div>
+                    <h3 class="font-black text-lg mb-2 text-stone-800">مسح سجل الطلبات</h3>
+                    <p class="text-sm text-stone-500 mb-6 font-bold">هل أنت متأكد من حذف جميع الطلبات السابقة؟ لا يمكن التراجع.</p>
+                    <div class="flex gap-3">
+                        <button onclick="executeClearOrders()" class="flex-1 bg-red-500 text-white font-black py-3 rounded-xl hover:bg-red-600 transition shadow-lg shadow-red-500/20">نعم، امسح السجل</button>
+                        <button onclick="closeModal()" class="flex-1 bg-stone-100 text-stone-600 font-bold py-3 rounded-xl hover:bg-stone-200 transition">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            window.showModal(html);
+        };
+
+        window.executeClearOrders = function() {
+            window.appState.orders = [];
+            if(window.saveToFirebase) window.saveToFirebase();
+            window.renderAdminOrdersList();
+            window.closeModal();
+            window.showToast("تم مسح سجل الطلبات");
+        };
+
+        window.renderAdminItemsList = function() {
+            const filter = document.getElementById('filterCat').value;
+            const tbody = document.getElementById('admin-items-tbody');
+            
+            if(!window.appState.items) return;
+            let filteredItems = filter === 'all' ? window.appState.items : window.appState.items.filter(i => i.catId === filter);
+            
+            if(filteredItems.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-stone-400 font-bold bg-white">لا توجد أصناف</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filteredItems.map(item => {
+                const catName = window.appState.categories.find(c => c.id === item.catId)?.name || 'غير محدد';
+                return `
+                <tr class="hover:bg-brand/5 transition-colors border-b border-stone-100 bg-white">
+                    <td class="px-5 py-3.5 font-bold text-stone-700">${item.name}</td>
+                    <td class="px-5 py-3.5 text-xs font-bold text-stone-400">${catName}</td>
+                    <td class="px-5 py-3.5 font-black text-brand text-center">${item.price} ر.س</td>
+                    <td class="px-5 py-3.5 text-center space-x-1 space-x-reverse">
+                        <button onclick="promptEditPrice(${item.id})" class="text-blue-500 bg-blue-50 hover:bg-blue-500 hover:text-white p-2 rounded-xl transition"><i class="fa-solid fa-pen-to-square"></i></button>
+                        <button onclick="promptDelete(${item.id}, 'item')" class="text-red-500 bg-red-50 hover:bg-red-500 hover:text-white p-2 rounded-xl transition"><i class="fa-solid fa-trash"></i></button>
+                    </td>
+                </tr>`;
+            }).join('');
+        };
+
+        window.handleAddItem = function(e) {
+            e.preventDefault();
+            const name = document.getElementById('itemName').value;
+            const price = parseFloat(document.getElementById('itemPrice').value);
+            const catId = document.getElementById('itemCat').value;
+
+            if(!window.appState.items) window.appState.items = [];
+            window.appState.items.unshift({ id: Date.now(), catId, name, price });
+            if(window.saveToFirebase) window.saveToFirebase();
+            window.showToast("تمت الإضافة بنجاح");
+            e.target.reset();
+            window.renderAdminItemsList();
+        };
+
+        window.promptEditPrice = function(id) {
+            const item = window.appState.items.find(i => i.id === id);
+            if(!item) return;
+
+            const html = `
+                <div class="p-6">
+                    <div class="w-12 h-12 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center text-xl mx-auto mb-3"><i class="fa-solid fa-pen-to-square"></i></div>
+                    <h3 class="font-black text-center text-lg mb-4 text-stone-800">تعديل سعر: <span class="text-brand">${item.name}</span></h3>
+                    <div class="mb-6">
+                        <input type="number" step="0.5" id="newPriceInput" value="${item.price}" class="w-full bg-stone-50 border-2 border-brand/30 rounded-xl px-4 py-3 font-black text-2xl text-brand focus:outline-brand text-center" dir="ltr">
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="executeEditPrice(${id})" class="flex-1 bg-brand text-white font-black py-3 rounded-xl shadow-lg">حفظ التعديل</button>
+                        <button onclick="closeModal()" class="flex-1 bg-stone-100 text-stone-600 font-bold py-3 rounded-xl">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            window.showModal(html);
+            setTimeout(() => document.getElementById('newPriceInput').select(), 100);
+        };
+
+        window.executeEditPrice = function(id) {
+            const newPrice = parseFloat(document.getElementById('newPriceInput').value);
+            if(isNaN(newPrice) || newPrice < 0) {
+                window.showToast("سعر غير صحيح", true);
+                return;
+            }
+            const itemIndex = window.appState.items.findIndex(i => i.id === id);
+            if(itemIndex > -1) {
+                window.appState.items[itemIndex].price = newPrice;
+                if(window.saveToFirebase) window.saveToFirebase();
+                window.showToast("تم تحديث السعر بنجاح");
+                window.closeModal();
+                window.renderAdminItemsList();
+            }
+        };
+
+        window.promptDelete = function(id, type) {
+            const html = `
+                <div class="p-6 text-center">
+                    <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h3 class="font-black text-lg mb-2 text-stone-800">تأكيد الحذف</h3>
+                    <p class="text-sm text-stone-500 mb-6 font-bold">هل أنت متأكد من الحذف نهائياً؟</p>
+                    <div class="flex gap-3">
+                        <button onclick="executeDelete(${id}, '${type}')" class="flex-1 bg-red-500 text-white font-black py-3 rounded-xl">نعم، احذف</button>
+                        <button onclick="closeModal()" class="flex-1 bg-stone-100 text-stone-600 font-bold py-3 rounded-xl">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            window.showModal(html);
+        };
+
+        window.executeDelete = function(id, type) {
+            if(type === 'item') {
+                window.appState.items = window.appState.items.filter(i => i.id !== id);
+                window.renderAdminItemsList();
+            } else if (type === 'offer') {
+                window.appState.offers = window.appState.offers.filter(o => o.id !== id);
+                window.renderAdminOffersList();
+            }
+            if(window.saveToFirebase) window.saveToFirebase();
+            window.showToast("تم الحذف بنجاح");
+            window.closeModal();
+        };
+
+        window.renderAdminOffersList = function() {
+            const container = document.getElementById('admin-offers-list');
+            if(!window.appState.offers || window.appState.offers.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-8 text-stone-400 font-bold bg-white rounded-3xl border border-dashed border-stone-300">لا توجد عروض حالياً</div>`;
+                return;
+            }
+
+            container.innerHTML = window.appState.offers.map(off => `
+                <div class="bg-white p-5 rounded-3xl shadow-sm border border-stone-200 relative group overflow-hidden">
+                    <div class="absolute top-0 right-0 w-2 h-full bg-orange-400"></div>
+                    <button onclick="promptDelete(${off.id}, 'offer')" class="absolute top-4 left-4 w-8 h-8 bg-red-50 text-red-500 rounded-xl flex items-center justify-center hover:bg-red-500 hover:text-white transition"><i class="fa-solid fa-trash"></i></button>
+                    <span class="inline-block bg-orange-100 text-orange-600 text-[10px] font-black px-3 py-1 rounded-full mb-3">${off.badge}</span>
+                    <h4 class="font-black text-stone-800 text-lg">${off.name}</h4>
+                    <p class="text-xs text-stone-500 mt-1 mb-4 leading-relaxed">${off.desc}</p>
+                    <div class="flex items-center gap-3 bg-stone-50 inline-flex px-4 py-2 rounded-xl">
+                        <span class="font-black text-brand text-lg">${off.price} ر.س</span>
+                        <span class="line-through text-stone-400 text-sm font-bold">${off.oldPrice} ر.س</span>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.handleAddOffer = function(e) {
+            e.preventDefault();
+            if(!window.appState.offers) window.appState.offers = [];
+            
+            window.appState.offers.unshift({
+                id: Date.now(),
+                name: document.getElementById('offerName').value,
+                badge: document.getElementById('offerBadge').value,
+                desc: document.getElementById('offerDesc').value,
+                price: parseFloat(document.getElementById('offerPrice').value),
+                oldPrice: parseFloat(document.getElementById('offerOldPrice').value)
+            });
+            if(window.saveToFirebase) window.saveToFirebase();
+            window.showToast("تمت إضافة العرض بنجاح");
+            e.target.reset();
+            window.renderAdminOffersList();
+        };
+
+        window.handleSaveSettings = function(e) {
+            e.preventDefault();
+            if(!window.appState.settings) window.appState.settings = {};
+            window.appState.settings.name = document.getElementById('settingName').value;
+            window.appState.settings.slogan = document.getElementById('settingSlogan').value;
+            window.appState.settings.color = document.getElementById('settingColor').value;
+            window.appState.settings.logo = document.getElementById('settingLogo').value;
+            
+            if(window.saveToFirebase) window.saveToFirebase();
+            window.applyDynamicSettings();
+            window.showToast("تم تحديث الهوية بنجاح");
+        };
+
+        window.restoreDefaultItems = function() {
+            const html = `
+                <div class="p-6 text-center">
+                    <div class="w-16 h-16 bg-red-100 text-red-500 rounded-full flex items-center justify-center text-3xl mx-auto mb-4"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                    <h3 class="font-black text-lg mb-2 text-stone-800">تأكيد الاستعادة</h3>
+                    <p class="text-sm text-stone-500 mb-6 font-bold">هذا الإجراء سيعيد جميع الأصناف الافتراضية الأولى.</p>
+                    <div class="flex gap-3">
+                        <button onclick="executeRestore()" class="flex-1 bg-red-500 text-white font-black py-3 rounded-xl">نعم، استعد</button>
+                        <button onclick="closeModal()" class="flex-1 bg-stone-100 text-stone-600 font-bold py-3 rounded-xl">إلغاء</button>
+                    </div>
+                </div>
+            `;
+            window.showModal(html);
+        };
+
+        window.executeRestore = function() {
+            window.appState.items = JSON.parse(JSON.stringify(window.defaultState.items));
+            window.appState.categories = JSON.parse(JSON.stringify(window.defaultState.categories));
+            if(window.saveToFirebase) window.saveToFirebase();
+            window.showToast("تمت استعادة الأصناف بنجاح!");
+            window.closeModal();
+            window.initAdminView();
+        };
+    </script>
+</body>
+</html>
+
+
